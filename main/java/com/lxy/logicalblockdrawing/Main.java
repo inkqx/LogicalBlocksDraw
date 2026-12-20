@@ -28,6 +28,7 @@ public class Main extends AppCompatActivity {
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         //隐去电池等图标和一切修饰部分（状态栏部分）
         setContentView(R.layout.activity_main);
+        Ui.sharpenBackground(this);
         mediaPlayer=MediaPlayer.create(this,R.raw.music_bg);
         mediaPlayer.start();
         mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener()

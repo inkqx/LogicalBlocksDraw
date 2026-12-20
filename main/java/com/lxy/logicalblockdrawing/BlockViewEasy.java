@@ -3,13 +3,13 @@ package com.lxy.logicalblockdrawing;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.AssetManager;
-import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Environment;
@@ -19,29 +19,38 @@ import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
 
-import junit.framework.Assert;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-
 
 
 //自定义控件，入门与简单模式
 public class BlockViewEasy extends View {
 
+    private static final int LEVEL = 5;//关卡规格（5*5）
+
+    //统一配色，避免各模式各写一套颜色
+    private static final int COLOR_TRUE = 0xFF0099FF;//已确认的蓝格
+    private static final int COLOR_FALSE = 0xFFC0C0C0;//已标记的空格
+    private static final int COLOR_LINE = 0xFFB0BEC5;//内部细线
+    private static final int COLOR_LINE_BOLD = 0xFF78909C;//每5格一条粗线
+    private static final int COLOR_BORDER = 0xFF263238;//外边框
+    private static final int COLOR_HINT = 0xFF37474F;//提示数字
+    private static final int COLOR_SELECTED = 0xFFFF1744;//选中框
+    private static final int COLOR_CARD = 0xF2FFFFFF;//棋盘底板
+    private static final int COLOR_CARD_SHADOW = 0x33000000;//底板阴影
+
     private int[] oldXY={1,1};//表示原本显示的xy轴的顺序，默认一开始为1,1
     private int[] newXY={1,1};//表示新的显示xy轴的顺序，默认一开始为1,1
     private ArrayList alTrue=new ArrayList();//用来记录所有判断为√的正确坐标,如1,1
     private ArrayList alFalse=new ArrayList();//用来记录所有判断为x的正确坐标
-    Bitmap bitmap=Bitmap.createBitmap(1015,815,Bitmap.Config.ARGB_4444);//Bitmap.Config.ARGB_4444表示21位图
+    //画布缓冲区，尺寸跟随控件大小，绘制时 1:1 输出，避免位图缩放发虚
+    private Bitmap bitmap;
     Canvas cachecanvas=new Canvas();//画布缓冲区
     boolean getTips=false;//是否已经将要解析的文件解析完毕，默认还没有
     //读取并解析图片
@@ -49,10 +58,13 @@ public class BlockViewEasy extends View {
     List<List> listsX;
     List<List> listsY;
 
-    Paint paint=new Paint();//背景画笔
+    Paint paint=new Paint();//棋盘底色画笔
+    Paint card=new Paint();//棋盘底板画笔
+    Paint shadow=new Paint();//底板阴影画笔
     Paint line=new Paint();//内部线画笔
     Paint border=new Paint();//边框画笔
     Paint choose=new Paint();//选择框画笔
+    Paint chooseFill=new Paint();//选择框填充画笔
     Paint chooseTrue=new Paint();//填充格子画笔
     Paint chooseFalse=new Paint();//打错画笔
     Paint tips=new Paint();//数字提示画笔
@@ -72,8 +84,8 @@ public class BlockViewEasy extends View {
         try {
             Field field = drawable.getField(name+"");
             int res_ID = field.getInt(field.getName());
-            listsX = imageRead.getListX(((BitmapDrawable)getResources().getDrawable(res_ID)).getBitmap(),5);
-            listsY = imageRead.getListY(((BitmapDrawable)getResources().getDrawable(res_ID)).getBitmap(),5);
+            listsX = imageRead.getListX(((BitmapDrawable)getResources().getDrawable(res_ID)).getBitmap(),LEVEL);
+            listsY = imageRead.getListY(((BitmapDrawable)getResources().getDrawable(res_ID)).getBitmap(),LEVEL);
             getTips=true;
         } catch (Exception e) {
             Log.i("----------------------","解析报错了！");
@@ -96,8 +108,8 @@ public class BlockViewEasy extends View {
             }
             bitmap= (Bitmap) BitmapFactory.decodeStream(fis);
         } catch (Exception e) { }
-        listsX=imageRead.getListX(bitmap,5);
-        listsY=imageRead.getListY(bitmap,5);
+        listsX=imageRead.getListX(bitmap,LEVEL);
+        listsY=imageRead.getListY(bitmap,LEVEL);
         getTips=true;
     }
 
@@ -113,29 +125,54 @@ public class BlockViewEasy extends View {
     protected void onDraw(Canvas canvas)
     {
         super.onDraw(canvas);
-        buffer();
+        int width=getWidth();
+        int height=getHeight();
+        if(width<=0||height<=0)
+        {
+            return;
+        }
+        ensureBuffer(width,height);
+        //所有位置都按控件当前尺寸实时计算，不再依赖固定像素
+        BoardGeometry geometry=BoardGeometry.compute(width,height,LEVEL,maxHintCount(listsX),maxHintCount(listsY));
+        buffer(geometry);
         canvas.drawBitmap(bitmap,0,0,null);
         //如果diy就不绘制图片
-        if (isSave)
+        if (!isSave)
         {
-        }else
-        {
-            //绘制错误提示
-            showfalse.setTextSize(60);
-            showfalse.setStrokeWidth(10);
-            showfalse.setColor(Color.rgb(150,0,0));
+            //绘制错误提示（直接画在当前选中的格子上）
             if(result==false)
             {
-                canvas.drawText("判断错误！",400+120*(newXY[0]-1),270+120*newXY[1],showfalse);
+                showfalse.setAntiAlias(true);
+                showfalse.setColor(0xFFD32F2F);
+                showfalse.setFakeBoldText(true);
+                showfalse.setTextAlign(Paint.Align.CENTER);
+                showfalse.setTextSize(Math.max(12f,geometry.cell*0.34f));
+                canvas.drawText("判断错误",geometry.columnCenter(newXY[0]-1),
+                        geometry.rowCenter(newXY[1]-1)+geometry.cell*0.12f,showfalse);
                 result=true;
             }
         }
 
         //绘制选中框
-        choose.setColor(Color.RED);
-        choose.setStrokeWidth(8);
+        drawSelection(canvas,geometry);
+    }
+
+    //绘制当前选中的格子
+    private void drawSelection(Canvas canvas,BoardGeometry geometry)
+    {
+        int left=geometry.cellLeft(newXY[0]);
+        int top=geometry.cellTop(newXY[1]);
+        chooseFill.setColor(0x33FF1744);
+        chooseFill.setStyle(Paint.Style.FILL);
+        canvas.drawRect(left,top,left+geometry.cell,top+geometry.cell,chooseFill);
+
+        int stroke=geometry.selectionWidth();
+        int inset=stroke/2;
+        choose.setColor(COLOR_SELECTED);
+        choose.setStrokeWidth(stroke);
         choose.setStyle(Paint.Style.STROKE);
-        canvas.drawRect(410+120*(newXY[0]-1),210+120*(newXY[1]-1),410+120*newXY[0],210+120*newXY[1],choose);
+        choose.setAntiAlias(false);//整像素描边，保证边缘锐利
+        canvas.drawRect(left+inset,top+inset,left+geometry.cell-inset,top+geometry.cell-inset,choose);
     }
 
     //调用方向键后的新定位
@@ -290,8 +327,21 @@ public class BlockViewEasy extends View {
     @SuppressLint("WrongThread")
     public void Sava()
     {
-        buffer();
-        Bitmap bitmapSave=Bitmap.createBitmap(bitmap,410,210,600,600);
+        int width=getWidth();
+        int height=getHeight();
+        if(width<=0||height<=0)
+        {
+            return;
+        }
+        ensureBuffer(width,height);
+        BoardGeometry geometry=BoardGeometry.compute(width,height,LEVEL,maxHintCount(listsX),maxHintCount(listsY));
+        if(geometry.boardSize<=0)
+        {
+            return;
+        }
+        buffer(geometry);
+        //按当前棋盘位置裁剪，不再写死 410,210,600,600
+        Bitmap bitmapSave=Bitmap.createBitmap(bitmap,geometry.boardLeft,geometry.boardTop,geometry.boardSize,geometry.boardSize);
         //创建app的文件夹
         File appDir = new File(Environment.getExternalStorageDirectory(), "LogicalBlock");
         if (!appDir.exists()) {
@@ -328,63 +378,163 @@ public class BlockViewEasy extends View {
         super(context, attrs);
     }
 
-    //建立缓冲区，事先把背景和已经判断好的绘制成图片
-    public void buffer()
+    //缓冲区尺寸与控件一致，尺寸变化时重建
+    private void ensureBuffer(int width,int height)
     {
+        if(bitmap!=null&&bitmap.getWidth()==width&&bitmap.getHeight()==height)
+        {
+            return;
+        }
+        recycleBuffer();
+        bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
+    }
+
+    private void recycleBuffer()
+    {
+        cachecanvas.setBitmap(null);
+        if(bitmap!=null&&!bitmap.isRecycled())
+        {
+            bitmap.recycle();
+        }
+        bitmap=null;
+    }
+
+    @Override
+    protected void onDetachedFromWindow()
+    {
+        super.onDetachedFromWindow();
+        recycleBuffer();
+    }
+
+    //提示数字里最多的个数，用来给提示区预留空间
+    private int maxHintCount(List<List> lists)
+    {
+        int max=0;
+        if(lists!=null)
+        {
+            for(int i=0;i<lists.size();i++)
+            {
+                List list=lists.get(i);
+                if(list!=null&&list.size()>max)
+                {
+                    max=list.size();
+                }
+            }
+        }
+        return max;
+    }
+
+    //建立缓冲区，事先把应显示的背景、格子与提示绘制成图片
+    public void buffer(BoardGeometry geometry)
+    {
+        if(bitmap==null||geometry.cell<=0)
+        {
+            return;
+        }
         cachecanvas.setBitmap(bitmap);
+        bitmap.eraseColor(Color.TRANSPARENT);
+
+        //棋盘底板：把提示区与棋盘放在同一张浅色卡片上，提升对比度
+        float pad=Math.max(2f,geometry.cell*0.10f);
+        float radius=Math.max(8f,geometry.cell*0.35f);
+        float cardLeft=Math.max(0f,geometry.boardLeft-geometry.hintWidth-pad);
+        float cardTop=Math.max(0f,geometry.boardTop-geometry.hintHeight-pad);
+        float cardRight=Math.min(geometry.viewWidth,geometry.boardRight()+pad);
+        float cardBottom=Math.min(geometry.viewHeight,geometry.boardBottom()+pad);
+        shadow.setColor(COLOR_CARD_SHADOW);
+        shadow.setAntiAlias(true);
+        cachecanvas.drawRoundRect(new RectF(cardLeft+2f,cardTop+3f,cardRight+2f,cardBottom+3f),radius,radius,shadow);
+        card.setColor(COLOR_CARD);
+        cachecanvas.drawRoundRect(new RectF(cardLeft,cardTop,cardRight,cardBottom),radius,radius,card);
+
         //背景颜色
         paint.setColor(Color.WHITE);
-        cachecanvas.drawRect(410,210,1010,810,paint);
+        paint.setStyle(Paint.Style.FILL);
+        cachecanvas.drawRect(geometry.boardLeft,geometry.boardTop,geometry.boardRight(),geometry.boardBottom(),paint);
         //绘制判断的结果
-        chooseTrue.setColor(Color.rgb(0,153,255));
-        chooseFalse.setColor(Color.rgb(192,192,192));
+        chooseTrue.setColor(COLOR_TRUE);
+        chooseTrue.setStyle(Paint.Style.FILL);
+        chooseFalse.setColor(COLOR_FALSE);
+        chooseFalse.setStyle(Paint.Style.FILL);
         for(int i=0;i<(alFalse.size()/2);i++)
         {
-
-            cachecanvas.drawRect(410+120*((Integer) alFalse.get(i*2)-1),210+120*((Integer) alFalse.get(i*2+1)-1),
-                    410+120*(Integer) alFalse.get(i*2),210+120*(Integer) alFalse.get(i*2+1),chooseFalse);
+            int column=(Integer) alFalse.get(i*2);
+            int row=(Integer) alFalse.get(i*2+1);
+            cachecanvas.drawRect(geometry.cellLeft(column),geometry.cellTop(row),
+                    geometry.cellLeft(column)+geometry.cell,geometry.cellTop(row)+geometry.cell,chooseFalse);
         }
         for(int i=0;i<(alTrue.size()/2);i++)
         {
-            cachecanvas.drawRect(410+120*((Integer) alTrue.get(i*2)-1),210+120*((Integer) alTrue.get(i*2+1)-1),
-                    410+120*(Integer) alTrue.get(i*2),210+120*(Integer) alTrue.get(i*2+1),chooseTrue);
+            int column=(Integer) alTrue.get(i*2);
+            int row=(Integer) alTrue.get(i*2+1);
+            cachecanvas.drawRect(geometry.cellLeft(column),geometry.cellTop(row),
+                    geometry.cellLeft(column)+geometry.cell,geometry.cellTop(row)+geometry.cell,chooseTrue);
         }
-        //绘制内部横线
-        float[]xlines={410,330,1010,330,410,450,1010,450,410,570,1010,570,410,690,1010,690};
-        line.setColor(Color.rgb(100,100,100));
-        line.setStyle(Paint.Style.STROKE);
-        line.setStrokeWidth(3);
-        cachecanvas.drawLines(xlines,line);
-        //绘制内部竖线
-        float[]ylines={530,210,530,810,650,210,650,810,770,210,770,810,890,210,890,810};
-        cachecanvas.drawLines(ylines,line);
+        //绘制内部线：整数像素的填充矩形，避免描边跨半像素导致发虚
+        line.setStyle(Paint.Style.FILL);
+        line.setAntiAlias(false);
+        line.setColor(COLOR_LINE);
+        int thin=geometry.thinLineWidth();
+        for(int i=1;i<LEVEL;i++)
+        {
+            if(LEVEL>5&&i%5==0)
+            {
+                continue;
+            }
+            int x=geometry.boardLeft+i*geometry.cell;
+            cachecanvas.drawRect(x-thin/2,geometry.boardTop,x-thin/2+thin,geometry.boardBottom(),line);
+            int y=geometry.boardTop+i*geometry.cell;
+            cachecanvas.drawRect(geometry.boardLeft,y-thin/2,geometry.boardRight(),y-thin/2+thin,line);
+        }
+        //每5格一条粗线
+        line.setColor(COLOR_LINE_BOLD);
+        int bold=geometry.boldLineWidth();
+        for(int i=5;i<LEVEL;i+=5)
+        {
+            int x=geometry.boardLeft+i*geometry.cell;
+            cachecanvas.drawRect(x-bold/2,geometry.boardTop,x-bold/2+bold,geometry.boardBottom(),line);
+            int y=geometry.boardTop+i*geometry.cell;
+            cachecanvas.drawRect(geometry.boardLeft,y-bold/2,geometry.boardRight(),y-bold/2+bold,line);
+        }
         //绘制外部边框
-        border.setColor(Color.BLACK);
-        border.setStrokeWidth(8);
-        border.setStyle(Paint.Style.STROKE);
-        cachecanvas.drawRect(410,210,1010,810,border);
+        border.setColor(COLOR_BORDER);
+        border.setStyle(Paint.Style.FILL);
+        border.setAntiAlias(false);
+        int borderWidth=geometry.borderWidth();
+        cachecanvas.drawRect(geometry.boardLeft,geometry.boardTop,geometry.boardRight(),geometry.boardTop+borderWidth,border);
+        cachecanvas.drawRect(geometry.boardLeft,geometry.boardBottom()-borderWidth,geometry.boardRight(),geometry.boardBottom(),border);
+        cachecanvas.drawRect(geometry.boardLeft,geometry.boardTop+borderWidth,geometry.boardLeft+borderWidth,geometry.boardBottom()-borderWidth,border);
+        cachecanvas.drawRect(geometry.boardRight()-borderWidth,geometry.boardTop+borderWidth,geometry.boardRight(),geometry.boardBottom()-borderWidth,border);
 
         //绘制数字提示信息
-        tips.setTextSize(50);
-        if(getTips)
+        tips.setTextSize(geometry.textSize);
+        tips.setColor(COLOR_HINT);
+        tips.setAntiAlias(true);
+        tips.setFakeBoldText(true);
+        tips.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));
+        if(getTips&&listsX!=null&&listsY!=null)
         {
-            for(int i=0;i<listsX.size();i++)
+            float hintPad=geometry.cell*0.10f;
+            tips.setTextAlign(Paint.Align.CENTER);
+            for(int i=0;i<listsX.size()&&i<LEVEL;i++)
             {
-                for (int j=0;j<listsX.get(i).size();j++)
+                List column=listsX.get(i);
+                for (int j=0;j<column.size();j++)
                 {
-                    cachecanvas.drawText(""+listsX.get(i).get(listsX.get(i).size()-j-1),450+120*i,190-65*j,tips);
-                    //Log.i("----------------------","x第"+i+"列第"+j+"行"+listsX.get(i).get(j));
+                    cachecanvas.drawText(""+column.get(column.size()-j-1),geometry.columnCenter(i),
+                            geometry.boardTop-hintPad-j*geometry.hintStep,tips);
                 }
-                for(int j=0;j<listsY.get(i).size();j++)
+            }
+            tips.setTextAlign(Paint.Align.RIGHT);
+            for(int i=0;i<listsY.size()&&i<LEVEL;i++)
+            {
+                List row=listsY.get(i);
+                for(int j=0;j<row.size();j++)
                 {
-                    cachecanvas.drawText(""+listsY.get(i).get(listsY.get(i).size()-j-1),350-65*j,290+120*i,tips);
-                    //Log.i("----------------------","y第"+i+"行第"+j+"列"+listsY.get(i).get(j));
+                    cachecanvas.drawText(""+row.get(row.size()-j-1),geometry.boardLeft-hintPad-j*geometry.hintStep,
+                            geometry.rowCenter(i)+geometry.textSize*0.35f,tips);
                 }
             }
         }
     }
-
-
-
-
 }

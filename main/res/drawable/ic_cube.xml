@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 立方体关卡图标：矢量绘制，任意分辨率下边缘都保持锐利 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="42dp"
+    android:viewportWidth="170"
+    android:viewportHeight="198">
+    <path
+        android:fillColor="#FF98C7D9"
+        android:pathData="M6,54 L85,96 L85,190 L6,145 Z"/>
+    <path
+        android:fillColor="#FF0079B8"
+        android:pathData="M163,54 L85,96 L85,190 L163,145 Z"/>
+    <path
+        android:fillColor="#FF393B50"
+        android:pathData="M85,6 L163,54 L85,96 L6,54 Z"/>
+</vector>

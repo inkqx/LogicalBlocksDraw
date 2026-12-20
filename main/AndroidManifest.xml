@@ -18,18 +18,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-        <activity android:name=".Main" android:launchMode="singleTask">
+        <activity android:name=".Main" android:launchMode="singleTask" android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".level"></activity>
-        <activity android:name=".levelEasy"></activity>
-        <activity android:name=".levelMiddle"></activity>
-        <activity android:name=".levelHard"></activity>
-        <activity android:name=".choose"></activity>
+        <activity android:name=".level" android:screenOrientation="portrait"></activity>
+        <activity android:name=".levelEasy" android:screenOrientation="portrait"></activity>
+        <activity android:name=".levelMiddle" android:screenOrientation="portrait"></activity>
+        <activity android:name=".levelHard" android:screenOrientation="portrait"></activity>
+        <activity android:name=".choose" android:screenOrientation="portrait"></activity>
     </application>
 
 

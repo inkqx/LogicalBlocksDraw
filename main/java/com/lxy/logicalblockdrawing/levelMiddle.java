@@ -46,6 +46,7 @@ public class levelMiddle extends AppCompatActivity
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         //隐去电池等图标和一切修饰部分（状态栏部分）
         setContentView(R.layout.level_middle);
+        Ui.sharpenBackground(this);
         it=getIntent();
         soundMap.put(0, soundPool.load(this, R.raw.music_true, 1));
         soundMap.put(1,soundPool.load(this,R.raw.sucess,1));

@@ -1,35 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal" android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="6dp"
+    android:gravity="center_vertical">
 
     <ImageView
-        android:layout_marginLeft="20dp"
-        android:layout_marginTop="40dp"
         android:id="@+id/iv"
-        android:layout_width="70dp"
-        android:layout_height="70dp" />
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="通关图案"/>
+
     <LinearLayout
-        android:layout_marginTop="40dp"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginLeft="10dp">
+        android:layout_weight="1"
+        android:layout_marginLeft="14dp"
+        android:orientation="vertical">
+
         <TextView
-            android:textSize="45px"
-            android:text="(σﾟ∀ﾟ)你完成了绘图"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-        <TextView
-            android:text="错误和格子数"
-            android:id="@+id/tvfinish"
-            android:textSize="45px"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="30dp"
-            android:layout_marginTop="10dp"/>
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:text="(σﾟ∀ﾟ)你完成了绘图"/>
+
+        <TextView
+            android:id="@+id/tvfinish"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="15sp"
+            android:lineSpacingExtra="3dp"
+            android:layout_marginTop="8dp"
+            android:text="错误和格子数"/>
     </LinearLayout>
-
-
 
 </LinearLayout>

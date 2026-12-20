@@ -57,6 +57,7 @@ public class choose extends AppCompatActivity {
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         //隐去电池等图标和一切修饰部分（状态栏部分）
         setContentView(R.layout.choose);
+        Ui.sharpenBackground(this);
         lv=findViewById(R.id.lv);
         it=getIntent();
         Log.i("--------------","选择关卡界面,选择了"+it.getStringExtra("choose"));
@@ -67,7 +68,7 @@ public class choose extends AppCompatActivity {
                 for(int i=0;i<7;i++)
                 {
                     HashMap<String,Object>name=new HashMap<String,Object>();
-                    name.put("img",R.drawable.level);
+                    name.put("img",R.drawable.ic_cube);
                     name.put("name",namelistDoor[i]+"     "+tipslistDoor[i]);
                     list.add(name);
                 }
@@ -124,7 +125,7 @@ public class choose extends AppCompatActivity {
                 for(int i=0;i<6;i++)
                 {
                     HashMap<String,Object>name=new HashMap<String,Object>();
-                    name.put("img",R.drawable.level);
+                    name.put("img",R.drawable.ic_cube);
                     name.put("name",namelistEasy[i]+"     "+tipslistEasy[i]);
                     list.add(name);
                 }
@@ -181,7 +182,7 @@ public class choose extends AppCompatActivity {
                 for(int i=0;i<6;i++)
                 {
                     HashMap<String,Object>name=new HashMap<String,Object>();
-                    name.put("img",R.drawable.level);
+                    name.put("img",R.drawable.ic_cube);
                     name.put("name",namelistMiddle[i]+"     "+tipslistMiddle[i]);
                     list.add(name);
                 }
@@ -237,7 +238,7 @@ public class choose extends AppCompatActivity {
                 for(int i=0;i<8;i++)
                 {
                     HashMap<String,Object>name=new HashMap<String,Object>();
-                    name.put("img",R.drawable.level);
+                    name.put("img",R.drawable.ic_cube);
                     name.put("name",namelistHard[i]+"     "+tipslistHard[i]);
                     list.add(name);
                 }

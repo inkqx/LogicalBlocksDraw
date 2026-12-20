@@ -3,72 +3,87 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    tools:context=".Main"
-    android:background="@drawable/bg1">
+    android:background="@drawable/bg1"
+    tools:context=".Main">
 
-
+    <!-- 居中卡片：宽度随内容，屏幕再窄也不会被挤出屏幕 -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="20dp"
         android:orientation="vertical"
         android:gravity="center"
-        android:layout_centerInParent="true">
-
+        android:background="@drawable/panel_card"
+        android:paddingLeft="24dp"
+        android:paddingRight="24dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="20dp">
 
         <ImageView
-            android:layout_width="300dp"
+            android:layout_width="200dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:src="@drawable/logo"/>
-        <Button
-            android:id="@+id/start"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="100px"
-            android:text="开始游戏"
-            android:onClick="Choose"/>
-        <Button
-            android:id="@+id/learn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="游戏教程"
-            android:onClick="Choose"/>
-        <Button
-            android:id="@+id/diy"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="自制关图"
-            android:onClick="Choose"/>
+            android:layout_marginBottom="14dp"
+            android:adjustViewBounds="true"
+            android:src="@drawable/logo"
+            android:contentDescription="@string/app_name"/>
 
         <Button
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="退出游戏"
-            android:onClick="exit"/>
+            android:id="@+id/start"
+            style="@style/AppButton"
+            android:layout_width="200dp"
+            android:onClick="Choose"
+            android:text="开始游戏"/>
+
+        <Button
+            android:id="@+id/learn"
+            style="@style/AppButton"
+            android:layout_width="200dp"
+            android:layout_marginTop="10dp"
+            android:onClick="Choose"
+            android:text="游戏教程"/>
+
+        <Button
+            android:id="@+id/diy"
+            style="@style/AppButton"
+            android:layout_width="200dp"
+            android:layout_marginTop="10dp"
+            android:onClick="Choose"
+            android:text="自制关图"/>
+
+        <Button
+            style="@style/AppButton"
+            android:layout_width="200dp"
+            android:layout_marginTop="10dp"
+            android:onClick="exit"
+            android:text="退出游戏"/>
     </LinearLayout>
+
     <RelativeLayout
         android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginLeft="12dp"
-        android:layout_marginRight="12dp"
-        android:layout_marginBottom="15dp">
+        android:layout_marginLeft="18dp"
+        android:layout_marginRight="18dp"
+        android:layout_marginBottom="18dp">
 
         <CheckBox
             android:id="@+id/changevoice"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:button="@null"
-            android:background="@drawable/changevoice" />
+            android:background="@drawable/changevoice"
+            android:contentDescription="音效"/>
+
         <CheckBox
             android:id="@+id/changemusic"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:button="@null"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_alignParentRight="true"
-            android:background="@drawable/changemusic" />
+            android:button="@null"
+            android:background="@drawable/changemusic"
+            android:contentDescription="背景音乐"/>
     </RelativeLayout>
 
 </RelativeLayout>

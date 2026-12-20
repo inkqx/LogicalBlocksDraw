@@ -18,6 +18,7 @@ public class level extends AppCompatActivity {
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         //隐去电池等图标和一切修饰部分（状态栏部分）
         setContentView(R.layout.level);
+        Ui.sharpenBackground(this);
         it=getIntent();
     }
 

@@ -1,134 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
-    android:orientation="vertical"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg">
-    <TextView
-        android:id="@+id/sign"
-        android:text="提示信息:10*10"
-        android:gravity="right"
-        android:layout_alignParentRight="true"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+
+    <!-- 顶部栏：返回 + 提示信息 + 保存（自制关卡时才显示） -->
     <LinearLayout
-        android:id="@+id/save"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_below="@+id/sign"
-        android:gravity="center"
-        android:layout_marginTop="60dp"
-        android:visibility="invisible">
-        <Button
-            android:layout_width="60dp"
-            android:layout_height="50dp"
-            android:background="@drawable/save"
-            android:onClick="Sava"/>
-        <TextView
-            android:text="保存"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:onClick="Sava"/>
-    </LinearLayout>
-    <LinearLayout
-        android:id="@+id/view"
-        android:layout_marginTop="50dp"
+        android:id="@+id/topbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="10dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@android:color/transparent"
+            android:src="@drawable/back"
+            android:tint="#FFFFFFFF"
+            android:scaleType="fitCenter"
+            android:contentDescription="返回"
+            android:onClick="isBack"/>
+
+        <TextView
+            android:id="@+id/sign"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="8dp"
+            android:background="@drawable/panel_info"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:textColor="#FFFFFFFF"
+            android:textSize="12sp"
+            android:lineSpacingExtra="2dp"
+            android:gravity="right"
+            android:text="提示信息:10*10"/>
+
+        <LinearLayout
+            android:id="@+id/save"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone">
+            <ImageButton
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_round"
+                android:src="@drawable/save"
+                android:scaleType="fitCenter"
+                android:contentDescription="保存"
+                android:onClick="Sava"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="保存"
+                android:textColor="#FFFFFFFF"
+                android:textSize="10sp"
+                android:onClick="Sava"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 棋盘区域：占满顶部栏与操作区之间的剩余空间，尺寸变化时由控件自己重算 -->
+    <FrameLayout
+        android:id="@+id/boardArea"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/topbar"
+        android:layout_above="@+id/controls"
+        android:padding="4dp">
+
         <view
             android:id="@+id/blockView"
             class="com.lxy.logicalblockdrawing.BlockViewMiddle"
-            android:layout_width="400dp"
-            android:layout_height="400dp" />
-    </LinearLayout>
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+    </FrameLayout>
 
+    <!-- 操作区：左侧方向键，右侧判定键 -->
     <LinearLayout
+        android:id="@+id/controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:layout_alignParentBottom="true"
-        android:layout_marginBottom="70dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="14dp">
+
         <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <Button
+            android:layout_width="160dp"
+            android:layout_height="160dp">
+
+            <ImageButton
                 android:id="@+id/up"
-                android:layout_marginLeft="70dp"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="@drawable/up"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_centerHorizontal="true"
+                android:layout_alignParentTop="true"
+                android:background="@android:color/transparent"
+                android:src="@drawable/up"
+                android:scaleType="fitCenter"
+                android:contentDescription="上移"
                 android:onClick="Move"/>
-            <Button
-                android:id="@+id/chooseFalse"
-                android:layout_marginRight="30dp"
-                android:layout_alignParentRight="true"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="@drawable/judgefalse"
-                android:onClick="Choose"/>
-        </RelativeLayout>
 
-        <RelativeLayout
-            android:id="@+id/choose"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginLeft="20dp">
-            <Button
+            <ImageButton
                 android:id="@+id/left"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="@drawable/left"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_alignParentLeft="true"
+                android:layout_centerVertical="true"
+                android:background="@android:color/transparent"
+                android:src="@drawable/left"
+                android:scaleType="fitCenter"
+                android:contentDescription="左移"
                 android:onClick="Move"/>
-            <Button
+
+            <ImageButton
                 android:id="@+id/right"
-                android:layout_marginLeft="100dp"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="@drawable/right"
-                android:onClick="Move"/>
-            <Button
-                android:id="@+id/chooseTrue"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
                 android:layout_alignParentRight="true"
-                android:layout_marginRight="100dp"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="@drawable/judgetrue"
-                android:onClick="Choose"/>
+                android:layout_centerVertical="true"
+                android:background="@android:color/transparent"
+                android:src="@drawable/right"
+                android:scaleType="fitCenter"
+                android:contentDescription="右移"
+                android:onClick="Move"/>
 
+            <ImageButton
+                android:id="@+id/down"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_centerHorizontal="true"
+                android:layout_alignParentBottom="true"
+                android:background="@android:color/transparent"
+                android:src="@drawable/down"
+                android:scaleType="fitCenter"
+                android:contentDescription="下移"
+                android:onClick="Move"/>
         </RelativeLayout>
-        <Button
-            android:id="@+id/down"
-            android:layout_below="@+id/choose"
-            android:layout_marginLeft="70dp"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:background="@drawable/down"
-            android:onClick="Move"/>
-    </LinearLayout>
 
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"/>
 
-    <LinearLayout
-        android:id="@+id/back"
-        android:layout_alignParentBottom="true"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:orientation="vertical"
-        android:layout_marginLeft="20px">
-        <Button
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="@drawable/back"
-            android:onClick="isBack"/>
-        <TextView
-            android:text="Back"
-            android:textColor="#000000"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:onClick="isBack"/>
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <ImageButton
+                android:id="@+id/chooseTrue"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_judge"
+                android:src="@drawable/judgetrue"
+                android:scaleType="fitCenter"
+                android:padding="10dp"
+                android:contentDescription="标记蓝格"
+                android:onClick="Choose"/>
+
+            <ImageButton
+                android:id="@+id/chooseFalse"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_judge"
+                android:src="@drawable/judgefalse"
+                android:scaleType="fitCenter"
+                android:padding="10dp"
+                android:contentDescription="标记空格"
+                android:onClick="Choose"/>
+        </LinearLayout>
     </LinearLayout>
 
 </RelativeLayout>
